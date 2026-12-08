@@ -26,7 +26,7 @@ http.createServer(function (req, res) {
 
         try {
             res.setHeader('Content-Type', 'application/pdf');
-            const pdf = latex2pdf(latex, {passes: 2});
+            const pdf = latex2pdf(latex, {passes: 2, inputs: '/assets'});
             pdf.pipe(res);
             pdf.on('error', err => {
                 res.writeHead(400, { "Content-Type": "text/html" });
