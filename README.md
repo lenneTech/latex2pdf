@@ -10,9 +10,11 @@ Integration in `docker-compose.yml`:
   latex2pdf:
     image: lennetech/latex2pdf
     ports:
-      - 80:80
+      - 127.0.0.1:80:80
+    environment:
+      - LATEX_INPUTS=/assets
     volumes:
-      - /PATH_TO_ASSETS_DIR:/assets
+      - /PATH_TO_ASSETS_DIR:/assets:ro
 ```
 and start with `docker-compse up`
 
@@ -21,8 +23,26 @@ Usage via POST request with LaTeX in body:
 curl --data-binary "@/path/to/latex/file" --output ./latex.pdf http://localhost
 ```
 
-Assets (like images) can be integrated into the LaTeX document via /assets/PATH_TO_ASSET 
-(see values in docker-compose.yml).
+Assets (like images, `.sty` or `.tex` files) are taken from the `/assets` mount (see `volumes` in
+`docker-compose.yml`). Reference them with the absolute path, e.g. `\includegraphics{/assets/images/logo.png}`.
+
+To reference them relative to the mount, e.g. `\includegraphics{images/logo.png}`, set the environment
+variable `LATEX_INPUTS` (see `environment` in `docker-compose.yml`):
+
+| Value | Effect |
+|-------|--------|
+| not set or empty | no asset directory is searched, only absolute paths work (behavior up to 2.0.0) |
+| `/assets` | relative paths resolve against `/assets` |
+| `/assets:/templates` | several directories, separated by `:`, searched in this order |
+
+### Security
+
+- The directories in `LATEX_INPUTS` are searched before the TeX Live tree, so a file there replaces a
+  package or configuration file of the same name (e.g. `graphics.cfg`) in every document. Put only trusted files
+  into them and mount them read-only. Store user uploads under generated file names or outside the
+  search path and reference them with an absolute path.
+- The service compiles any LaTeX it receives and can read every file in the container. Never expose it
+  publicly; only trusted services should be able to reach it.
 
 ## Development & Deployment
 
