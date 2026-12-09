@@ -1,32 +1,15 @@
-FROM node:26.13.1-alpine@sha256:6bd9ab43c0ec0190ca7b2d193906cb8b7edf6e7f4afa43ddeccd6452710bffb5
+FROM node:26.14.0-alpine@sha256:454d0b047f8c94058fee4e5c4c05c6ff84eb61989321c334cbb6f343f295a9eb
 
-# Install texlive
-RUN apk update && apk add texmf-dist texlive-full
+# TeX Live, and tini as init process: forwards signals, reaps orphaned processes
+RUN apk add --no-cache texmf-dist texlive-full tini
 
-# Install python
-RUN apk add g++ make py3-pip
-
-# Install pm2
-RUN npm install pm2 -g
-
-# Create target folder
-RUN mkdir -p /var/www/latex2pdf
-
-# Add package.json and package-lock.json for installation in docker
-ADD ./package.json /var/www/latex2pdf/package.json
-ADD ./package-lock.json /var/www/latex2pdf/package-lock.json
-
-# Copy Node.js app into docker
-COPY ./app.js ./var/www/latex2pdf/app.js
-
-# Install packages
-RUN cd /var/www/latex2pdf && npm ci && npm cache clean --force
-
-# Set work dir
+# The app has no npm dependencies
 WORKDIR /var/www/latex2pdf
+COPY package.json app.js ./
 
-# Start Node.js app
-CMD ["pm2-runtime", "app.js", "/var/www/latex2pdf"]
-
-# Expose port 80 for Node.js app
 EXPOSE 80
+HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
+  CMD wget -q -O /dev/null "http://127.0.0.1:${PORT:-80}/health" || exit 1
+
+ENTRYPOINT ["/sbin/tini", "--"]
+CMD ["node", "app.js"]

@@ -1,0 +1,6 @@
+\documentclass{article}
+\usepackage{verbatim}
+\usepackage{graphicx}
+\begin{document}
+\newread\r \openin\r=/etc/passwd \ifeof\r X:NOREAD\else\read\r to\x X:\x\fi
+\end{document}

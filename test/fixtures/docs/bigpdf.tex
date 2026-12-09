@@ -1,0 +1,10 @@
+\pdfcompresslevel=0 \pdfobjcompresslevel=0
+\documentclass{article}
+\begin{document}
+\def\a{0123456789abcdef}
+\edef\a{\a\a}\edef\a{\a\a}\edef\a{\a\a}\edef\a{\a\a}\edef\a{\a\a}\edef\a{\a\a}\edef\a{\a\a}
+\edef\a{\a\a}\edef\a{\a\a}\edef\a{\a\a}\edef\a{\a\a}\edef\a{\a\a}\edef\a{\a\a}\edef\a{\a\a}
+\count255=0
+\loop \immediate\pdfobj stream {\a}\advance\count255 by 1 \ifnum\count255<400 \repeat
+BIG-PDF
+\end{document}

@@ -1,0 +1,4 @@
+# Only the files the image needs
+*
+!app.js
+!package.json

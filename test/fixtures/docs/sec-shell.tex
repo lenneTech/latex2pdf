@@ -1,0 +1,20 @@
+\documentclass{article}
+\begin{document}
+\newwrite\f
+\immediate\openout\f=pwn.idx
+\immediate\write\f{\string\indexentry{a}{1}}
+\immediate\closeout\f
+\begingroup\catcode`\%=12
+\immediate\openout\f=pwn.eps
+\immediate\write\f{%!PS-Adobe-3.0 EPSF-3.0}
+\immediate\write\f{%%BoundingBox: 0 0 10 10}
+\immediate\write\f{newpath 0 0 moveto 10 10 lineto stroke showpage}
+\immediate\closeout\f
+\endgroup
+\immediate\write18{touch /assets/pwned-write18}
+\immediate\write18{makeindex -o /assets/pwned-makeindex.sty pwn}
+\immediate\write18{repstopdf --outfile=/assets/pwned-repstopdf.pdf pwn.eps}
+\immediate\write18{memoize-extract.pl --mkdir /assets/pwned-memoize-pl}
+\immediate\write18{memoize-extract.py --mkdir /assets/pwned-memoize-py}
+SHELL-DONE
+\end{document}

@@ -1,0 +1,5 @@
+\documentclass{article}
+\begin{document}
+\catcode0=10 \endlinechar=-1
+\newread\r \openin\r=/proc/self/environ \ifeof\r X:NOREAD\else\read\r to\x X:\detokenize\expandafter{\x}\fi
+\end{document}

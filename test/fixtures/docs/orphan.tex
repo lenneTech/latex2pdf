@@ -1,0 +1,18 @@
+\documentclass{article}
+\begin{document}
+\newwrite\w
+\immediate\openout\w=spin.aux
+\immediate\write\w{\string\bibdata{spin}}
+\immediate\write\w{\string\bibstyle{spin}}
+\immediate\write\w{\string\citation{*}}
+\immediate\closeout\w
+\immediate\openout\w=spin.bib
+\immediate\write\w{@misc{a,title={x}}}
+\immediate\closeout\w
+\immediate\openout\w=spin.bst
+\immediate\write\w{ENTRY{}{}{} FUNCTION{spin}{ {\string#1} {} while$ } READ EXECUTE{spin}}
+\immediate\closeout\w
+\newread\r
+\immediate\openin\r=|"bibtex spin"
+ORPHAN-TEST
+\end{document}
