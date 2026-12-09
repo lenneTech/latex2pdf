@@ -30,9 +30,9 @@ const config = {
   port: intEnv('PORT', 80, 1),
   // Directories pdflatex searches for relative paths (TEXINPUTS), before the TeX Live tree.
   inputs: (process.env.LATEX_INPUTS || '').split(delimiter).filter(Boolean).map((dir) => resolve(dir)),
-  // Strict mode: documents may read only their own files, the LATEX_INPUTS directories and
-  // the TeX Live tree, and pdflatex never runs as root.
-  strict: process.env.LATEX_STRICT === 'true',
+  // Strict mode, always on since 3.0.0: TeX's file commands read only the document's own files,
+  // the LATEX_INPUTS directories and the TeX Live tree, and every pdflatex run has its own user.
+  strict: true,
   timeoutMs: intEnv('LATEX_TIMEOUT', 60) * 1000,
   maxBodyBytes: intEnv('LATEX_MAX_BODY_MB', 10, 1) * 1024 * 1024,
   concurrency: intEnv('LATEX_CONCURRENCY', Math.min(availableParallelism(), MAX_CONCURRENCY), 1, MAX_CONCURRENCY),
@@ -40,12 +40,15 @@ const config = {
   token: process.env.LATEX_TOKEN || '',
 };
 const isolated = config.strict && process.getuid() === 0;
-if (config.strict && !isolated) {
+if (!isolated) {
   console.warn(
     `latex2pdf: running as uid ${process.getuid()}, so pdflatex runs as the same user as the server and a ` +
       'document can read its environment and other running documents. Run the container as root (the default) ' +
       'to give every pdflatex run its own user.',
   );
+}
+if (process.env.LATEX_STRICT !== undefined) {
+  console.warn('latex2pdf: LATEX_STRICT is ignored since 3.0.0, strict mode is always on');
 }
 
 class HttpError extends Error {
@@ -276,7 +279,7 @@ async function handle(req, res) {
     const { pathname } = new URL(req.url, 'http://localhost');
     if (req.method === 'GET' && pathname === '/health') return send(res, 200, 'OK');
     if (!authorized(req)) throw new HttpError(401, 'Unauthorized', { 'WWW-Authenticate': 'Bearer' });
-    if (req.method !== 'POST') throw new HttpError(400, 'POST only!');
+    if (req.method !== 'POST') throw new HttpError(405, 'POST only!', { Allow: 'POST' });
     const latex = await readBody(req);
     if (latex.length === 0) throw new HttpError(400, 'Missing LaTeX');
     const slot = await acquireSlot(client.signal);

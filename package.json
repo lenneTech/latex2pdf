@@ -1,6 +1,6 @@
 {
   "name": "latex2pdf",
-  "version": "2.2.0",
+  "version": "3.0.0",
   "description": "Docker Image to convert LaTeX to PDF",
   "main": "app.js",
   "scripts": {

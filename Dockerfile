@@ -7,6 +7,7 @@ RUN apk add --no-cache texmf-dist texlive-full tini
 WORKDIR /var/www/latex2pdf
 COPY package.json app.js ./
 
+# The server runs as root so it can start every pdflatex run as its own unprivileged user.
 EXPOSE 80
 HEALTHCHECK --interval=30s --timeout=5s --start-period=10s \
   CMD wget -q -O /dev/null "http://127.0.0.1:${PORT:-80}/health" || exit 1
